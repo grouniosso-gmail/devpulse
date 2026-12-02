@@ -1,6 +1,6 @@
 import { TaskItem } from './TaskItem';
 
-export function TaskList({ tasks }) {
+export function TaskList({ tasks, onDeleteTask }) {
   if (tasks.length === 0) {
     return <p>Aucune tâche à afficher pour le moment.</p>;
   }
@@ -8,7 +8,11 @@ export function TaskList({ tasks }) {
   return (
     <ul>
       {tasks.map((task) => (
-        <TaskItem key={task.id} task={task} />
+        <TaskItem key={task.id} 
+        task={task} 
+        onDeleteTask={onDeleteTask}
+        />
+        
       ))}
     </ul>
   );
