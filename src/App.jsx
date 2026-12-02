@@ -1,14 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { INITIAL_TASKS } from './data/tasks';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 
+const STORAGE_KEY = 'devpulse.tasks.v1';
+
+function loadInitialTasks() {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return INITIAL_TASKS;
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : INITIAL_TASKS;
+  } catch {
+    return INITIAL_TASKS;
+  }
+}
+
 export default function App() {
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [tasks, setTasks] = useState(loadInitialTasks);
   const [statusFilter, setStatusFilter] = useState('all');
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch {
+      // Ignore les erreurs de quota ou de stockage bloqué
+    }
+  }, [tasks]);
 
   function handleAddTask(newTask) {
     setTasks((prevTasks) => [...prevTasks, newTask]);
+  }
+
+  function handleToggleTask(taskId) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => {
+        if (task.id !== taskId) return task;
+        const nextStatus = task.status === 'done' ? 'todo' : 'done';
+        return { ...task, status: nextStatus };
+      })
+    );
   }
 
   function handleDeleteTask(taskId) {
@@ -42,6 +73,7 @@ export default function App() {
 
       <TaskList
         tasks={visibleTasks}
+        onToggleTask={handleToggleTask}
         onDeleteTask={handleDeleteTask}
       />
     </main>
